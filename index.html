@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Home of Games</title>
+<style>
+body { font-family: Arial, sans-serif; background: #121212; margin: 0; padding: 0; color: #f0f0f0; }
+header { text-align:center; padding:40px 0 10px 0; background:#1f1f1f; box-shadow:0 0 20px #00ff88,0 0 50px #00ff88; }
+header h1 { color:#00ff88; font-size:60px; margin:0; font-weight:bold; text-shadow:0 0 8px #00ff88,0 0 20px #00ff88; }
+header p { color:#88ffaa; font-size:14px; margin-top:6px; font-style:italic; }
+
+.cart-bar { background:#222; padding:10px 20px; display:flex; justify-content:space-between; align-items:center; box-shadow:0 0 10px #00ff88; margin:10px auto; max-width:1100px; border-radius:10px; }
+.cart-info { display:flex; flex-direction:column; color:#00ff88; font-weight:bold; }
+.cart-buttons { display:flex; gap:8px; }
+.cart-buttons button { padding:6px 10px; border-radius:6px; border:none; cursor:pointer; font-weight:bold; transition:all 0.2s; }
+#whatsappBtn { background:#25D366; color:white; }
+#whatsappBtn:hover { background:#1ebe57; }
+#copyBtn { background:#00ff88; color:#000; }
+#copyBtn:hover { background:#00cc66; color:#fff; }
+
+.container { max-width:1100px; margin:auto; padding:20px; overflow-x:auto; white-space:nowrap; }
+.games { display:flex; gap:25px; }
+.game { display:inline-block; background:#1e1e1e; padding:20px; border-radius:15px; width:250px; text-align:center; box-shadow:0 0 10px #00ff88,0 0 20px #00ff88; transition: transform 0.3s, box-shadow 0.3s; }
+.game:hover { transform:translateY(-8px); box-shadow:0 0 20px #00ff88,0 0 40px #00ff88; }
+.game img { width:100%; border-radius:12px; transition: transform 0.3s; }
+.game img:hover { transform:scale(1.05); }
+.game h3 { color:#00ff88; margin:12px 0 6px 0; }
+.game p { color:#ccc; font-size:14px; }
+button.add { margin-top:10px; padding:10px 16px; cursor:pointer; border:none; border-radius:8px; font-weight:bold; background:#00ff88; color:#000; }
+button.add:hover { background:#00cc66; color:#fff; }
+
+@media (max-width:600px) {
+  .container { max-width:100%; }
+  .game { width:180px; padding:10px; }
+  header h1 { font-size:40px; }
+  header p { font-size:12px; }
+  .cart-bar { flex-direction:column; align-items:flex-start; gap:5px; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Home of Games</h1>
+  <p>Amr Hassan</p>
+</header>
+
+<div class="cart-bar">
+  <div class="cart-info" id="cartContainer">
+    <div id="cartList">السلة فارغة</div>
+    <div id="cartTotal"></div>
+  </div>
+  <div class="cart-buttons">
+    <button id="copyBtn">نسخ</button>
+    <button id="whatsappBtn">📱 واتساب</button>
+  </div>
+</div>
+
+<div class="container games" id="gamesContainer">
+  <!-- الألعاب تظهر هنا -->
+</div>
+
+<script>
+let cart = [];
+
+function updateCart() {
+  const cartList = document.getElementById('cartList');
+  const cartTotal = document.getElementById('cartTotal');
+  
+  if(cart.length === 0) {
+    cartList.innerHTML = "السلة فارغة";
+    cartTotal.textContent = "";
+    return;
+  }
+
+  let totalSize = 0;
+  cartList.innerHTML = '';
+  cart.forEach((game, index) => {
+    totalSize += game.size;
+    const div = document.createElement('div');
+    div.style.display = 'flex';
+    div.style.justifyContent = 'space-between';
+    div.style.alignItems = 'center';
+    div.style.marginBottom = '4px';
+    div.innerHTML = `<span>${game.name} - ${game.size} GB</span>`;
+    const delBtn = document.createElement('button');
+    delBtn.textContent = 'حذف';
+    delBtn.style.background = '#ff5555';
+    delBtn.style.color = '#fff';
+    delBtn.style.border = 'none';
+    delBtn.style.borderRadius = '6px';
+    delBtn.style.padding = '2px 6px';
+    delBtn.style.cursor = 'pointer';
+    delBtn.onclick = () => {
+      cart.splice(index,1);
+      updateCart();
+    };
+    div.appendChild(delBtn);
+    cartList.appendChild(div);
+  });
+
+  cartTotal.textContent = `إجمالي الحجم: ${totalSize} GB`;
+}
+
+document.getElementById('whatsappBtn').onclick = () => {
+  if(cart.length === 0) { alert('السلة فارغة'); return; }
+  const gamesText = cart.map(g => `${g.name} - ${g.size} GB`).join(', ');
+  const phone = '201551855029';
+  const url = `https://wa.me/${phone}?text=الألعاب المختارة: ${encodeURIComponent(gamesText)}`;
+  window.open(url, '_blank');
+};
+
+document.getElementById('copyBtn').onclick = () => {
+  if(cart.length === 0) { alert('السلة فارغة'); return; }
+  const gamesText = cart.map(g => `${g.name} - ${g.size} GB`).join(', ');
+  navigator.clipboard.writeText(gamesText).then(() => {
+    alert('تم نسخ الألعاب!');
+  });
+};
+
+// ✅ تعديل واحد فقط: تحميل من ملف games.json بدل السيرفر
+fetch('games.json')
+.then(res => res.json())
+.then(games => {
+  const container = document.getElementById('gamesContainer');
+  games.forEach(game => {
+    const div = document.createElement('div');
+    div.className = 'game';
+    div.innerHTML = `<img src="${game.image}" alt="${game.name}"><h3>${game.name}</h3><p>${game.size} GB</p>`;
+    const btn = document.createElement('button');
+    btn.textContent = 'أضف للسلة';
+    btn.className = 'add';
+    btn.onclick = () => {
+      if(!cart.includes(game)) {
+        cart.push(game);
+        updateCart();
+      }
+    };
+    div.appendChild(btn);
+    container.appendChild(div);
+  });
+})
+.catch(err => console.error("فشل تحميل الألعاب:", err));
+</script>
+
+</body>
+</html>
